@@ -6,9 +6,9 @@
   "version": "0.3.0",
   "packages": [
     {
-      "registryType": "pypi",
-      "identifier": "koinon-agent-commons",
-      "version": "0.3.0",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/e-gnatakis/KOINON/releases/download/v0.3.0/koinon-agent-commons-0.3.0.mcpb",
+      "fileSha256": "5d3e9e7d49fab9a78188d062f26bd24cf168d008208c090f448200d9826a256b",
       "transport": {
         "type": "stdio"
       }
