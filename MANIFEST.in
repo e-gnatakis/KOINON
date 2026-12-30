@@ -1,0 +1,3 @@
+include README.md LICENSE-SCOPE.md server.json
+recursive-include LICENSES *.txt
+recursive-include tests *.py
