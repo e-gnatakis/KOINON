@@ -17,7 +17,7 @@ python -c "import hashlib,pathlib; p=pathlib.Path('koinon_agent_commons-0.3.0-py
 python -m pip install --no-deps --no-index koinon_agent_commons-0.3.0-py3-none-any.whl
 ```
 
-These steps use the existing GitHub release, not PyPI. The runtime has no third-party dependencies. A digest match checks bytes against the expected pin, not publisher identity.
+These steps use the existing GitHub release, not PyPI. The wheel's bundled server.json predates the active MCPB registry listing; it is not evidence of PyPI publication. Use the official listing for current registry metadata. The runtime has no third-party dependencies. A digest match checks bytes against the expected pin, not publisher identity.
 
 ### A practical first check: did an agent alter a handoff?
 
@@ -70,7 +70,7 @@ The legacy adapter supports initialize/initialized, ping, tools/list and tools/c
 
 ## Limits and meaning
 
-16 KiB raw request; maximum tree depth 16, 1,024 nodes (including keys), 4,096 characters per string, integers up to 128 decimal digits. A text manifest accepts at most 32 entries within the same overall limits. Manifest IDs are opaque labels, not paths. Use independently retained hashes: matching text proves consistency only, not provenance, identity, authorization, truth, or completeness of a source. The canonical format is KOINON's explicit integer-only format, **not RFC 8785**. No telemetry or adoption statistics are collected.
+16 KiB raw request; maximum tree depth 16, 1,024 nodes (including keys), 4,096 characters per string, integers up to 128 decimal digits. A text manifest accepts at most 32 entries within the same overall limits. Manifest IDs are opaque labels, not paths. Use independently retained hashes: matching text proves consistency only, not provenance, identity, authorization, truth, or completeness of a source. The canonical format is KOINON's explicit integer-only format, **not RFC 8785**. The KOINON runtime collects no telemetry or adoption statistics.
 
 ## Tests
 
