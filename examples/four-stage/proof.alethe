@@ -1,0 +1,6 @@
+(assume either (or north south))
+(assume no_north (not north))
+(assume no_south (not south))
+(step both_choices (cl north south) :rule or :premises (either))
+(step remaining (cl south) :rule resolution :premises (both_choices no_north))
+(step contradiction (cl) :rule resolution :premises (remaining no_south))

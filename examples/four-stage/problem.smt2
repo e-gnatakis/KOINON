@@ -1,0 +1,7 @@
+(set-logic QF_UF)
+(declare-const north Bool)
+(declare-const south Bool)
+(assert (or north south))
+(assert (not north))
+(assert (not south))
+(check-sat)
