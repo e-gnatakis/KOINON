@@ -1,0 +1,110 @@
+{
+  "name": "KOINON local utility core",
+  "version": "0.3.0",
+  "status": "initial public release; bounded utility subset",
+  "interface": "koinon_commons.evaluate(request_bytes) -> canonical UTF-8 JSON bytes",
+  "input_envelope": {
+    "tool": "string tool ID",
+    "input": "tool-specific object"
+  },
+  "result_envelope": {
+    "success": {
+      "ok": true,
+      "result": "object"
+    },
+    "failure": {
+      "ok": false,
+      "error": "stable code"
+    }
+  },
+  "limits": {
+    "request_bytes": 16384,
+    "tree_depth": 16,
+    "tree_nodes_including_keys": 1024,
+    "text_characters": 4096,
+    "integer_digits": 128
+  },
+  "tools": [
+    {
+      "id": "json.validate",
+      "input": {
+        "text": "JSON text"
+      },
+      "description": "Validate bounded UTF-8 JSON restricted to integers; reject duplicate keys, decimals, non-finite numbers and lone surrogates; return canonical serialization."
+    },
+    {
+      "id": "json.compare",
+      "input": {
+        "left": "JSON value",
+        "right": "JSON value"
+      },
+      "description": "Compare canonical serialization, not loose Python equality; object order ignored, array order and JSON types significant."
+    },
+    {
+      "id": "sha256.utf8",
+      "input": {
+        "text": "Unicode string"
+      },
+      "description": "Hash literal UTF-8 bytes, without Unicode normalization; return byte count and SHA-256."
+    },
+    {
+      "id": "rational.calculate",
+      "input": {
+        "op": "add|subtract|multiply|divide",
+        "left": {
+          "num": "integer",
+          "den": "nonzero integer"
+        },
+        "right": {
+          "num": "integer",
+          "den": "nonzero integer"
+        }
+      },
+      "description": "Exact reduced rational result with positive denominator; fail closed on invalid shape or result bounds."
+    },
+    {
+      "id": "sha256.verify",
+      "input": {
+        "text": "Unicode string",
+        "expected_sha256": "lowercase SHA-256 hex"
+      },
+      "description": "Compare literal UTF-8 bytes against a caller-supplied digest; local consistency only, not a source authenticity claim."
+    },
+    {
+      "id": "manifest.verify_texts",
+      "input": {
+        "manifest_text": "literal UTF-8 JSON text with profile KOINON-TEXT-MANIFEST/0.1 and files [{id,bytes,sha256}]",
+        "expected_manifest_sha256": "lowercase SHA-256 pin independently retained",
+        "observed": "array of {id,text}, max 32"
+      },
+      "description": "Pin exact manifest bytes before matching set, byte lengths and SHA-256 of caller-provided literal text. No path access, source authentication or scientific truth claim."
+    }
+  ],
+  "security_boundary": "Local deterministic computation only. No filesystem/network capability in core; no arbitrary code execution, logging, authentication, isolation, external authority, or scientific proof. Canonicalization is this prototype's explicit format, not RFC 8785 compatibility.",
+  "interfaces": {
+    "python": "koinon_commons.evaluate(request_bytes)",
+    "cli": "koinon",
+    "mcp_stdio": {
+      "command": "koinon-mcp",
+      "protocol": "2025-11-25",
+      "methods": [
+        "initialize",
+        "notifications/initialized",
+        "ping",
+        "tools/list",
+        "tools/call"
+      ],
+      "modern_discover": false
+    },
+    "mcp_stdio_modern": {
+      "command": "koinon-mcp-modern",
+      "protocol": "2026-07-28",
+      "methods": [
+        "server/discover",
+        "tools/list",
+        "tools/call"
+      ],
+      "status": "bounded stateless subset; see test suite for supported operations; no full conformance claim"
+    }
+  }
+}
