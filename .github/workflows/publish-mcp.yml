@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Publish KOINON 0.3.0 to MCP Registry
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'e-gnatakis/KOINON' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify the exact authorized release metadata and MCPB artifact
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '9efca8dc23e8c900c13cadb9f028d6fa109757646397d6ce19acbd6732b5ebfd' server.json | sha256sum --check --strict
+          curl --fail --location --silent --show-error --max-time 60 --output /tmp/koinon.mcpb 'https://github.com/e-gnatakis/KOINON/releases/download/v0.3.0/koinon-agent-commons-0.3.0.mcpb'
+          printf '%s  %s\n' '5d3e9e7d49fab9a78188d062f26bd24cf168d008208c090f448200d9826a256b' /tmp/koinon.mcpb | sha256sum --check --strict
+      - name: Install pinned cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+      - name: Verify official MCP publisher before extraction
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base=https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1
+          curl --fail --location --silent --show-error --max-time 120 --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --max-time 60 --output "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          printf '%s  %s\n' 'a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc' "$archive" | sha256sum --check --strict
+          printf '%s  %s\n' '016ad629f6a5ac26e38eadb30c3ac9b5b88e0142534806203294bc6c6bf5f9f9' "$archive.sigstore.json" | sha256sum --check --strict
+          cosign verify-blob --bundle "$archive.sigstore.json" --certificate-identity 'https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/v1.8.1' --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Authenticate to official MCP Registry using short-lived GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+      - name: Publish the exact approved MCPB metadata
+        run: ./mcp-publisher publish
