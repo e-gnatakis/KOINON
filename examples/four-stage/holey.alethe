@@ -1,0 +1,4 @@
+(assume either (or north south))
+(assume no_north (not north))
+(assume no_south (not south))
+(step incomplete (cl) :rule hole)

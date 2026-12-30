@@ -38,6 +38,10 @@ for text in ["task=review\nstatus=candidate\n",
 
 Expected output: `True`, then `False`. For multiple small texts use `manifest.verify_texts`: it checks membership and exact bytes, not order. If order matters, independently pin an ordered reconstruction and check that as well. This prevents a fabricated status change from being mistaken for the original text, but does not establish truth or authority.
 
+### A complete local workflow
+
+[Four-project synthetic proof-check walkthrough](examples/four-stage/README.md): KOINON text pins, NOEMA synthetic receipt, actual AXIOM Carcara execution and a Library unreviewed candidate. No external agent trial, scientific truth or canonical promotion is claimed.
+
 ## Six tools
 
 | Tool | What it does |
