@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.e-gnatakis/koinon",
+  "title": "KOINON Agent Commons",
+  "description": "Bounded local text integrity and exact arithmetic tools. No hosted service or file access.",
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "koinon-agent-commons",
+      "version": "0.3.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
