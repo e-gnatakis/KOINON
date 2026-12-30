@@ -58,3 +58,59 @@ In the tested fixed setup, the complete stdout was 5,640 bytes with SHA-256 `5d9
 Four deliberate preexecution refusals (altered same-length proof, missing proof, wrong semantic claim, missing receipt) are exercised with the backend mocked to fail if it runs. The positive and holey cases run the actual backend afterward. No source/producer identity, scientific truth or canonical promotion is established. The linked AXIOM documentation supports the reported acceptance policy only, not the local observation.
 
 Source for policy: [AXIOM Carcara local plan](https://github.com/e-gnatakis/AXIOM/blob/d9c1da67ac8dfeb297701cf6efe073621ea1486b/docs/CARCARA_LOCAL_PLAN_0.1.md).
+
+
+## 4. Optional: inspect the reported checker metadata
+
+The reproducible walkthrough above deliberately retains its original Library pin. For an additional, separate check of the reported metadata, use the [Library report reader](https://github.com/e-gnatakis/LibraryOfAlexandriAI/blob/60903cc32692eb58a5c7394c81efb3e43f2ca9d2/examples/manual-bibliography/README.md) at commit `60903cc32692eb58a5c7394c81efb3e43f2ca9d2`. This inspection does not execute Carcara again.
+
+Redirect the command in section 2 to `demo.json`. Keep the original three checkouts unchanged. From this example directory, create a separate clean checkout:
+
+```sh
+git clone https://github.com/e-gnatakis/LibraryOfAlexandriAI.git repos/library-report-reader
+git -C repos/library-report-reader checkout --detach 60903cc32692eb58a5c7394c81efb3e43f2ca9d2
+test "$(git -C repos/library-report-reader rev-parse HEAD)" = '60903cc32692eb58a5c7394c81efb3e43f2ca9d2' &&
+test -z "$(git -C repos/library-report-reader status --porcelain --untracked-files=all)"
+```
+
+Stop if either check fails. Verify the previously published whole-output digest before reading the reports:
+
+```sh
+PYTHONPATH="$PWD/repos/library-report-reader/scripts" .venv/bin/python -B - <<'PY'
+import hashlib, importlib.util, json, types
+from pathlib import Path
+from demo import plan_for, PLAN_SHAS
+
+reader_path = Path("repos/library-report-reader/scripts/external_carcara_report.py").resolve()
+reader_spec = importlib.util.find_spec("external_carcara_report")
+if reader_spec is None or reader_spec.origin is None or Path(reader_spec.origin).resolve() != reader_path:
+    raise SystemExit("Unexpected reader module location; stop.")
+reader_source = reader_path.read_bytes()
+if hashlib.sha256(reader_source).hexdigest() != "259d2a929cc9857b8000cbc552798ece8b33e8e9db1a440a96faf5ada741b947":
+    raise SystemExit("Reader source mismatch; stop.")
+raw = Path("demo.json").read_bytes()
+expected = "5d9bf359ca22188c640a32006e704e44371663099cd4a946a1ee795b7db7fb09"
+if hashlib.sha256(raw).hexdigest() != expected:
+    raise SystemExit("Frozen demonstration output mismatch; stop.")
+# Execute only the exact, already checked reader source in this trusted environment.
+reader = types.ModuleType("external_carcara_report")
+exec(compile(reader_source, str(reader_path), "exec"), reader.__dict__)
+for name, item in json.loads(raw)["observation"]["reports"].items():
+    report = json.dumps(item["report"], sort_keys=True,
+                        separators=(",", ":"), allow_nan=False).encode() + b"\n"
+    out = reader.inspect(plan_for(name), PLAN_SHAS[name], report, item["report_sha256"])
+    print(name, out["status"], out["reported_checker_verdict"],
+          out["reported_checker_accepted"], out["backend_execution_performed"])
+PY
+```
+
+Expected output (reported field consistency only):
+
+```
+holey.alethe REPORTED_FIELDS_CONSISTENT HOLEY False False
+proof.alethe REPORTED_FIELDS_CONSISTENT VALID True False
+```
+
+The plan pin originates in the frozen public example and the report pin comes from the independently retained whole-output digest. The reader does not establish that the checker actually ran, re-inspect the artifact bytes, reconstruct stderr, authenticate a producer, or establish scientific truth. It neither edits the Library registry nor changes the original demonstration output.
+
+**License scope (section 4 only):** The original prose newly added in this section is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); its original shell and Python snippets are licensed under [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). This does not change the license of sections 1–3, any other repository file, third-party material, or referenced artifacts.
