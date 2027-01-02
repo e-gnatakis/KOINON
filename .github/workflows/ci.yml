@@ -18,3 +18,25 @@ jobs:
         with:
           python-version: '3.12'
       - run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Install current wheel and exercise its four commands
+        run: |
+          python -m pip wheel --no-deps -w "$RUNNER_TEMP/current" .
+          python -m venv "$RUNNER_TEMP/venv"
+          P="$RUNNER_TEMP/venv/bin/python"
+          "$P" -m pip install --no-index --no-deps "$RUNNER_TEMP"/current/*.whl
+          "$P" -I -B tests/test_installed_commands.py -v
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4894fd6ae9fed96d9dc1f9fefd480c0291ace44f
+          path: release-source
+          persist-credentials: false
+      - name: Verify published 0.3.0 wheel and compare with its own tag
+        run: |
+          W=koinon_agent_commons-0.3.0-py3-none-any.whl
+          curl -fsSL --max-time 60 --output "$RUNNER_TEMP/$W" "https://github.com/e-gnatakis/KOINON/releases/download/v0.3.0/$W"
+          SOURCE_DATE_EPOCH=1798670010 python -m pip wheel --no-deps -w "$RUNNER_TEMP/tag" ./release-source
+          python -I tests/compare_release.py "$RUNNER_TEMP/$W" "$RUNNER_TEMP/tag/$W"
+          python -m venv "$RUNNER_TEMP/published"
+          P="$RUNNER_TEMP/published/bin/python"
+          "$P" -m pip install --no-index --no-deps "$RUNNER_TEMP/$W"
+          "$P" -I -B tests/test_installed_commands.py -v
